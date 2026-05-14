@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Estimate Program - Home Upgrade Solutions</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #ffffff;
+            color: #1f2937;
+            line-height: 1.6;
+        }
+
+        /* Progress Bar */
+        #progressBar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background-color: #e5e7eb;
+            z-index: 50;
+        }
+
+        #progressFill {
+            height: 100%;
+            background-color: #f59e0b;
+            transition: width 0.3s ease-out;
+            width: 0%;
+        }
+
+        /* Container */
+        .container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            padding-top: 3rem;
+        }
+
+        .content-wrapper {
+            width: 100%;
+            max-width: 700px;
+            text-align: center;
+        }
+
+        /* Logo */
+        .logo {
+            width: 60px;
+            height: 60px;
+            background-color: #10b981;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 0 auto 2rem;
+        }
+
+        .brand-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #6b7280;
+            letter-spacing: 0.05em;
+            margin-bottom: 2rem;
+        }
+
+        /* Title and Subtitle */
+        h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #1f2937;
+        }
+
+        .subtitle {
+            font-size: 1.125rem;
+            color: #6b7280;
+            margin-bottom: 2rem;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.15s ease-out;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="tel"]:focus {
+            outline: none;
+            border-color: #1f2937;
+            box-shadow: 0 0 0 3px rgba(31, 41, 55, 0.1);
+        }
+
+        input.error {
+            border-color: #dc2626;
+        }
+
+        .error-message {
+            color: #dc2626;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* Options */
+        .options-group {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+
+        .option-btn {
+            padding: 1rem 1.5rem;
+            border: 2px dashed #fbbf24;
+            background-color: #ffffff;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #1f2937;
+            transition: all 0.15s ease-out;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            background-color: #f9fafb;
+            border-color: #fbbf24;
+        }
+
+        .option-btn.selected {
+            background-color: #1f2937;
+            color: #ffffff;
+            border-color: #1f2937;
+        }
+
+        /* Buttons */
+        button {
+            width: 100%;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease-out;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background-color: #f59e0b;
+            color: #ffffff;
+            margin-top: 1.5rem;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: #d97706;
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-danger {
+            background-color: #dc2626;
+            color: #ffffff;
+        }
+
+        .btn-danger:hover {
+            background-color: #b91c1c;
+        }
+
+        .btn-secondary {
+            background-color: #2563eb;
+            color: #ffffff;
+            margin-top: 1rem;
+        }
+
+        .btn-secondary:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* Info Text */
+        .info-text {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 1rem;
+        }
+
+        .info-banner {
+            background-color: #fef3c7;
+            border: 1px solid #fcd34d;
+            border-radius: 0.375rem;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            font-size: 0.875rem;
+            color: #92400e;
+            font-weight: 500;
+        }
+
+        .success-banner {
+            background-color: #dcfce7;
+            border: 1px solid #86efac;
+            border-radius: 0.375rem;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            color: #166534;
+            font-weight: 500;
+        }
+
+        /* Trust Badges */
+        .trust-badges {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin: 3rem 0;
+        }
+
+        .badge {
+            text-align: center;
+        }
+
+        .badge-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge-text {
+            font-size: 0.875rem;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 3rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .footer a {
+            color: #6b7280;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Cross-sell Cards */
+        .crosssell-cards {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .card {
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            text-align: left;
+        }
+
+        .card-header {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-icon {
+            font-size: 2rem;
+        }
+
+        .card-title {
+            font-weight: 700;
+            font-size: 1.125rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .card-savings {
+            color: #059669;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .card-description {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #f59e0b;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 0.5rem;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Address Suggestions */
+        .address-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background-color: #ffffff;
+            border: 1px solid #d1d5db;
+            border-top: none;
+            border-radius: 0 0 0.375rem 0.375rem;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 10;
+            display: none;
+        }
+
+        .address-suggestions.show {
+            display: block;
+        }
+
+        .suggestion-item {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            border-bottom: 1px solid #f3f4f6;
+            transition: background-color 0.15s ease-out;
+        }
+
+        .suggestion-item:hover {
+            background-color: #f9fafb;
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .address-input-wrapper {
+            position: relative;
+        }
+
+        /* Hidden */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            h1 {
+                font-size: 1.875rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+
+            .trust-badges {
+                gap: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Progress Bar -->
+    <div id="progressBar">
+        <div id="progressFill"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <div class="content-wrapper">
+            <!-- Logo -->
+            <div class="logo">🏠</div>
+            <div class="brand-name">Home Upgrade Solutions</div>
+
+            <!-- Page Content -->
+            <div id="pageContent"></div>
+
+            <!-- Trust Badges -->
+            <div class="trust-badges">
+                <div class="badge">
+                    <div class="badge-icon">🏆</div>
+                    <div class="badge-text">BBB Accredited</div>
+                </div>
+                <div class="badge">
+                    <div class="badge-icon">⭐</div>
+                    <div class="badge-text">Google Rating</div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="footer">
+                <p>
+                    <a href="#">Privacy Policy</a> • 
+                    <a href="#">Do Not Sell My Info</a> • 
+                    <a href="#">CA Privacy Policy</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        const state = {
+            currentStep: 1,
+            totalSteps: 12,
+            data: {
+                zipCode: '',
+                hasSolar: null,
+                isHomeowner: null,
+                homeType: null,
+                electricBill: null,
+                address: '',
+                firstName: '',
+                lastName: '',
+                email: '',
+                creditScore: null,
+                phoneNumber: ''
+            },
+            errors: {}
+        };
+
+        // Validation Functions
+        function validateZipCode(zip) {
+            return /^\d{5}(-\d{4})?$/.test(zip);
+        }
+
+        function validateEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function validatePhoneNumber(phone) {
+            return /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/.test(phone);
+        }
+
+        // Validation by Step
+        function validateStep(step) {
+            state.errors = {};
+            
+            switch(step) {
+                case 1:
+                    if (!state.data.zipCode.trim()) {
+                        state.errors.zipCode = 'ZIP Code is required';
+                    } else if (!validateZipCode(state.data.zipCode)) {
+                        state.errors.zipCode = 'Please enter a valid ZIP Code';
+                    }
+                    break;
+                case 2:
+                    if (state.data.hasSolar === null) {
+                        state.errors.hasSolar = 'Please select an option';
+                    }
+                    break;
+                case 3:
+                    if (state.data.isHomeowner === null) {
+                        state.errors.isHomeowner = 'Please select an option';
+                    }
+                    break;
+                case 4:
+                    if (!state.data.homeType) {
+                        state.errors.homeType = 'Please select a home type';
+                    }
+                    break;
+                case 5:
+                    if (!state.data.electricBill) {
+                        state.errors.electricBill = 'Please select your electric bill range';
+                    }
+                    break;
+                case 6:
+                    if (!state.data.address.trim()) {
+                        state.errors.address = 'Please enter your address';
+                    }
+                    break;
+                case 7:
+                    if (!state.data.firstName.trim()) {
+                        state.errors.firstName = 'First name is required';
+                    }
+                    if (!state.data.lastName.trim()) {
+                        state.errors.lastName = 'Last name is required';
+                    }
+                    break;
+                case 8:
+                    if (!state.data.email.trim()) {
+                        state.errors.email = 'Email is required';
+                    } else if (!validateEmail(state.data.email)) {
+                        state.errors.email = 'Please enter a valid email address';
+                    }
+                    break;
+                case 9:
+                    if (!state.data.creditScore) {
+                        state.errors.creditScore = 'Please select your credit score range';
+                    }
+                    break;
+                case 10:
+                    if (!state.data.phoneNumber.trim()) {
+                        state.errors.phoneNumber = 'Phone number is required';
+                    } else if (!validatePhoneNumber(state.data.phoneNumber)) {
+                        state.errors.phoneNumber = 'Please enter a valid phone number';
+                    }
+                    break;
+            }
+            
+            return Object.keys(state.errors).length === 0;
+        }
+
+        // Update Progress Bar
+        function updateProgress() {
+            const percentage = (state.currentStep / state.totalSteps) * 100;
+            document.getElementById('progressFill').style.width = percentage + '%';
+        }
+
+        // Render Pages
+        function renderPage() {
+            const content = document.getElementById('pageContent');
+            updateProgress();
+
+            switch(state.currentStep) {
+                case 1:
+                    renderZipCodePage();
+                    break;
+                case 2:
+                    renderHasSolarPage();
+                    break;
+                case 3:
+                    renderIsHomeownerPage();
+                    break;
+                case 4:
+                    renderHomeTypePage();
+                    break;
+                case 5:
+                    renderElectricBillPage();
+                    break;
+                case 6:
+                    renderAddressPage();
+                    break;
+                case 7:
+                    renderContactPage();
+                    break;
+                case 8:
+                    renderEmailPage();
+                    break;
+                case 9:
+                    renderCreditScorePage();
+                    break;
+                case 10:
+                    renderPhoneNumberPage();
+                    break;
+                case 11:
+                    renderLoadingPage();
+                    break;
+                case 12:
+                    renderSuccessPage();
+                    break;
+            }
+        }
+
+        // Page Renderers
+        function renderZipCodePage() {
+            document.getElementById('pageContent').innerHTML = `
+                <h1>See if your home qualifies for the No Cost Solar Program</h1>
+                <p class="subtitle">Not all areas qualify — check your ZIP code</p>
+                <div class="form-group">
+                    <input type="text" id="zipCode" placeholder="Enter ZIP code" value="${state.data.zipCode}">
+                    <div class="error-message" id="zipCodeError"></div>
+                </div>
+                <button class="btn-primary" onclick="handleZipCodeSubmit()">Check My Area</button>
+                <p class="info-text">🔒 Takes 60 seconds • No commitment required</p>
+            `;
+            document.getElementById('zipCode').focus();
+            if (state.errors.zipCode) {
+                document.getElementById('zipCodeError').textContent = state.errors.zipCode;
+                document.getElementById('zipCodeError').classList.add('show');
+            }
+        }
+
+        function renderHasSolarPage() {
+            document.getElementById('pageContent').innerHTML = `
+                <h1>Do you currently have solar panels installed?</h1>
+                <p class="subtitle">These programs are available for new installations only.</p>
+                <div class="options-group">
+                    <button class="option-btn ${state.data.hasSolar === false ? 'selected' : ''}" onclick="selectOption('hasSolar', false)">No, not yet</button>
+                    <button class="option-btn ${state.data.hasSolar === true ? 'selected' : ''}" onclick="selectOption('hasSolar', true)">Yes, I do</button>
+                </div>
+            `;
+        }
+
+        function renderIsHomeownerPage() {
+            document.getElementById('pageContent').innerHTML = `
+                <h1>Do you own your home?</h1>
+                <p class="subtitle">Homeowners may qualify for no cost installation</p>
+                <div class="options-group">
+                    <button class="option-btn ${state.data.isHomeowner === true ? 'selected' : ''}" onclick="selectOption('isHomeowner', true)">Yes, I own it</button>
+                    <button class="option-btn ${state.data.isHomeowner === false ? 'selected' : ''}" onclick="selectOption('isHomeowner', false)">No, I rent</button>
+                </div>
+            `;
+        }
+
+        function renderHomeTypePage() {
+            document.getElementById('pageContent').innerHTML = `
+                <h1>What type of home do you have?</h1>
+                <p class="subtitle">Different roof types qualify for different incentives</p>
+                <div class="options-group">
+                    <button class="option-btn ${state.data.homeType === 'single-family' ? 'selected' : ''}" onclick="selectOption('homeType', 'single-family')">🏠 Single-Family</button>
+                    <button class="option-btn ${state.data.homeType === 'condo' ? 'selected' : ''}" onclick="selectOption('homeType', 'condo')">🏢 Condo</button>
+                    <button class="option-btn ${state.data.homeType === 'mobile' ? 'selected' : ''}" onclick="selectOption('homeType', 'mobile')">🏡 Mobile Home</button>
+                    <button class="option-btn ${state.data.homeType === 'other' ? 'selected' : ''}" onclick="selectOption('homeType', 'other')">❓ Other</button>
+                </div>
+            `;
+        }
+
+        function renderElectricBillPage() {
+            document.getElementById('pageContent').innerHTML = `
+                <h1>What's your average monthly electric bill?</h1>
+                <p class="subtitle">Homeowners with higher bills see the biggest savings</p>
+                <div class="options-group">
+                    <button class="option-btn ${state.data.electricBill === '$100-$150' ? 'selected' : ''}" onclick="selectOption('electricBill', '$100-$150')">$100 – $150</button>
+                    <button class="option-btn ${state.data.electricBill === '$151-$200' ? 'selected' : ''}" onclick="selectOption('electricBill', '$151-$200')">$151 – $200</button>
+                    <button class="option-btn ${state.data.electricBill === '$201-$300' ? 'selected' : ''}" onclick="selectOption('electricBill', '$201-$300')">$201 – $300</button>
+                    <button class="option-btn ${state.data.electricBill === '$301+' ? 'selected' : ''}" onclick="selectOption('electricBill', '$301+')">$301 or more</button>
+                </div>
+            `;
+        }
+
+        function renderAddressPage() {
+            document.getElementById('pageContent').innerHTML = `
+                <h1>Let's analyze your roof</h1>
+                <p class="subtitle">We use satellite imagery to estimate your home's solar potential</p>
+                <div class="form-group">
+                    <div class="address-input-wrapper">
+                        <input type="text" id="address" placeholder="Start typing your address..." value="${state.data.address}" oninput="handleAddressInput()">
+                        <div class="address-suggestions" id="addressSuggestions"></div>
+                    </div>
+                    <div class="error-message" id="addressError"></div>
+                </div>
+                <button class="btn-primary" onclick="handleAddressSubmit()">Analyze My Roof →</button>
+                <p class="info-text">🔒 Your address is only used for your solar estimate</p>
+            `;
+            document.getElementById('address').focus();
+            if (state.errors.address) {
+                document.getElementById('addressError').textContent = state.errors.address;
+                document.getElementById('addressError').classList.add('show');
+            }
+        }
+
+        // US Cities Database for Address Suggestions
+        const usCities = [
+            'New York, NY', 'Los Angeles, CA', 'Chicago, IL', 'Houston, TX', 'Phoenix, AZ',
+            'Philadelphia, PA', 'San Antonio, TX', 'San Diego, CA', 'Dallas, TX', 'San Jose, CA',
+            'Austin, TX', 'Jacksonville, FL', 'Fort Worth, TX', 'Columbus, OH', 'Charlotte, NC',
+            'San Francisco, CA', 'Indianapolis, IN', 'Seattle, WA', 'Denver, CO', 'Boston, MA',
+            'Miami, FL', 'Portland, OR', 'Atlanta, GA', 'Detroit, MI', 'Minneapolis, MN',
+            'Las Vegas, NV', 'Memphis, TN', 'Nashville, TN', 'New Orleans, LA', 'Baltimore, MD',
+            'Milwaukee, WI', 'Albuquerque, NM', 'Tucson, AZ', 'Fresno, CA', 'Mesa, AZ',
+            'Sacramento, CA', 'Long Beach, CA', 'Kansas City, MO', 'Virginia Beach, VA', 'Atlanta, GA'
+        ];
+
+        function handleAddressInput() {
+            const input = document.getElementById('address').value.trim();
+            const suggestionsDiv = document.getElementById('addressSuggestions');
+
+            if (input.length < 2) {
+                suggestionsDiv.classList.remove('show');
+                return;
+            }
+
+            // Filter suggestions based on input
+            const filtered = usCities.filter(city => 
+                city.toLowerCase().includes(input.toLowerCase())
+            ).slice(0, 8);
+
+            if (filtered.length === 0) {
+                suggestionsDiv.classList.remove('show');
+                return;
+            }
+
+            suggestionsDiv.innerHTML = filtered.map(city => `
+                <div class="suggestion-item" onclick="selectAddress('${city}')">
+                    📍 ${city}
+                </div>
+            `).join('');
+
+            suggestionsDiv.classList.add('show');
+        }
+
+        function selectAddress(address) {
+            state.data.address = address;
+            document.getElementById('address').value = address;
+            document.getElementById('addressSuggestions').classList.remove('show');
+        }
+
+        function renderContactPage() {
+            document.getElementById('pageContent').innerHTML = `
+                <h1>Who should we prepare this estimate for?</h1>
+                <div class="form-group">
+                    <input type="text" id="firstName" placeholder="Your first name" value="${state.data.firstName}">
+                    <div class="error-message" id="firstNameError"></div>
+                </div>
+                <div class="form-group">
+                    <input type="text" id="lastName" placeholder="Your last name" value="${state.data.lastName}">
+                    <div class="error-message" id="lastNameError"></div>
+                </div>
+                <button class="btn-primary" onclick="handleContactSubmit()">Continue →</button>
+            `;
+            document.getElementById('firstName').focus();
+            if (state.errors.firstName) {
+                document.getElementById('firstNameError').textContent = state.errors.firstName;
+                document.getElementById('firstNameError').classList.add('show');
+            }
+            if (state.errors.lastName) {
+                document.getElementById('lastNameError').textContent = state.errors.lastName;
+                document.getElementById('lastNameError').classList.add('show');
+            }
+        }
+
+        function renderEmailPage() {
+            document.getElementById('pageContent').innerHTML = `
+                <h1>YOU MAY QUALIFY FOR NO COST SOLAR</h1>
+                <p class="subtitle">Where should we send your results?</p>
+                <div class="info-banner">We'll email your personalized savings estimate</div>
+                <div class="form-group">
+                    <input type="email" id="email" placeholder="you@email.com" value="${state.data.email}">
+                    <div class="error-message" id="emailError"></div>
+                </div>
+                <button class="btn-primary" onclick="handleEmailSubmit()">Send My Estimate →</button>
+                <p class="info-text">📧 No spam. Unsubscribe anytime.</p>
+            `;
+            document.getElementById('email').focus();
+            if (state.errors.email) {
+                document.getElementById('emailError').textContent = state.errors.email;
+                document.getElementById('emailError').classList.add('show');
+            }
+        }
+
+        function renderCreditScorePage() {
+            document.getElementById('pageContent').innerHTML = `
+                <h1>What's your approximate credit score?</h1>
+                <p class="subtitle">This helps us determine which programs you qualify for</p>
+                <div class="options-group">
+                    <button class="option-btn ${state.data.creditScore === 'excellent' ? 'selected' : ''}" onclick="selectOption('creditScore', 'excellent')">Excellent</button>
+                    <button class="option-btn ${state.data.creditScore === 'good' ? 'selected' : ''}" onclick="selectOption('creditScore', 'good')">Good</button>
+                    <button class="option-btn ${state.data.creditScore === 'fair' ? 'selected' : ''}" onclick="selectOption('creditScore', 'fair')">Fair</button>
+                    <button class="option-btn ${state.data.creditScore === 'poor' ? 'selected' : ''}" onclick="selectOption('creditScore', 'poor')">Poor</button>
+                </div>
+                <p class="info-text">🔒 This is not a credit check and won't affect your score.</p>
+            `;
+        }
+
+        function renderPhoneNumberPage() {
+            document.getElementById('pageContent').innerHTML = `
+                <h1>Great news — you qualify!</h1>
+                <p class="subtitle">Last step: enter your phone number to get your quote</p>
+                <div class="form-group">
+                    <input type="tel" id="phoneNumber" placeholder="(555) 555-5555" value="${state.data.phoneNumber}">
+                    <div class="error-message" id="phoneNumberError"></div>
+                </div>
+                <button class="btn-danger" onclick="handlePhoneSubmit()">See My Results 🎉</button>
+                <p class="info-text">🔒 Your information is secure. No spam calls, ever.</p>
+                <p class="info-text" style="font-size: 0.75rem; margin-top: 1.5rem;">
+                    By clicking "See My Results" I am providing my ESIGN signature and consent for Home Upgrade Solutions and up to four contractors to contact me at the number I entered regarding this request and for marketing purposes, including through phone calls or text by means of automated technology, SMS/MMS, and prerecorded messages.
+                </p>
+            `;
+            document.getElementById('phoneNumber').focus();
+            if (state.errors.phoneNumber) {
+                document.getElementById('phoneNumberError').textContent = state.errors.phoneNumber;
+                document.getElementById('phoneNumberError').classList.add('show');
+            }
+        }
+
+        function renderLoadingPage() {
+            document.getElementById('pageContent').innerHTML = `
+                <h1>Analyzing your roof…</h1>
+                <div style="text-align: center; padding: 2rem;">
+                    <div class="spinner"></div>
+                    <p class="subtitle" style="margin-top: 1rem;">Using satellite imagery to estimate solar potential</p>
+                </div>
+            `;
+            setTimeout(() => {
+                state.currentStep = 12;
+                renderPage();
+            }, 2000);
+        }
+
+        function renderSuccessPage() {
+            document.getElementById('pageContent').innerHTML = `
+                <div class="success-banner">
+                    ✓ You're all set! A solar specialist will call your number shortly.
+                </div>
+                <div class="info-banner" style="background-color: #fef3c7; margin-top: 2rem;">
+                    Thank you for choosing Home Upgrade Solutions!
+                </div>
+                <h2 style="font-size: 1.5rem; margin: 2rem 0 1rem;">What's next?</h2>
+                <p class="subtitle">Our solar specialists will contact you within 24 hours to discuss your personalized solar estimate and financing options.</p>
+                <div style="background-color: #f0f9ff; border: 1px solid #bfdbfe; border-radius: 0.375rem; padding: 1.5rem; margin: 2rem 0;">
+                    <p style="font-weight: 600; margin-bottom: 0.5rem;">✓ Your Solar Estimate Includes:</p>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="margin-bottom: 0.5rem;">📊 Detailed roof analysis</li>
+                        <li style="margin-bottom: 0.5rem;">💰 Estimated annual savings</li>
+                        <li style="margin-bottom: 0.5rem;">🏦 Financing options</li>
+                        <li>⚡ System size recommendation</li>
+                    </ul>
+                </div>
+                <p class="info-text">Questions? Call us at 1-800-SOLAR-NOW or visit our website.</p>
+            `;
+        }
+
+        // Event Handlers
+        function selectOption(field, value) {
+            state.data[field] = value;
+            renderPage();
+            setTimeout(() => {
+                if (validateStep(state.currentStep)) {
+                    state.currentStep++;
+                    renderPage();
+                }
+            }, 300);
+        }
+
+        function handleZipCodeSubmit() {
+            state.data.zipCode = document.getElementById('zipCode').value;
+            if (validateStep(state.currentStep)) {
+                state.currentStep++;
+                renderPage();
+            } else {
+                renderPage();
+            }
+        }
+
+        function handleAddressSubmit() {
+            state.data.address = document.getElementById('address').value;
+            if (validateStep(state.currentStep)) {
+                state.currentStep++;
+                renderPage();
+            } else {
+                renderPage();
+            }
+        }
+
+        function handleContactSubmit() {
+            state.data.firstName = document.getElementById('firstName').value;
+            state.data.lastName = document.getElementById('lastName').value;
+            if (validateStep(state.currentStep)) {
+                state.currentStep++;
+                renderPage();
+            } else {
+                renderPage();
+            }
+        }
+
+        function handleEmailSubmit() {
+            state.data.email = document.getElementById('email').value;
+            if (validateStep(state.currentStep)) {
+                state.currentStep++;
+                renderPage();
+            } else {
+                renderPage();
+            }
+        }
+
+        function handlePhoneSubmit() {
+            state.data.phoneNumber = document.getElementById('phoneNumber').value;
+            if (validateStep(state.currentStep)) {
+                // Save data to localStorage
+                const estimates = JSON.parse(localStorage.getItem('solar_estimates') || '[]');
+                estimates.push({
+                    ...state.data,
+                    submittedAt: new Date().toISOString()
+                });
+                localStorage.setItem('solar_estimates', JSON.stringify(estimates));
+                
+                state.currentStep++;
+                renderPage();
+            } else {
+                renderPage();
+            }
+        }
+
+        // Initialize
+        renderPage();
+    </script>
+</body>
+</html>
